@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Digital Attendance System</title>
+
+    <link rel="stylesheet" href="style.css">
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <h1>Hutatma Rajguru Mahavidyalaya</h1>
+
+        <h2>Digital Attendance System</h2>
+
+        <p>11th Standard | Division C</p>
+    </header>
+
+
+    <main class="container">
+
+        <!-- COLLEGE INFORMATION -->
+        <section class="card">
+
+            <h2>College Information</h2>
+
+            <p><b>College:</b> Hutatma Rajguru Mahavidyalaya</p>
+
+            <p><b>Class:</b> 11th Standard</p>
+
+            <p><b>Division:</b> C</p>
+
+        </section>
+
+
+        <!-- ADD STUDENT -->
+        <section class="card">
+
+            <h2>Add New Student</h2>
+
+            <form id="studentForm">
+
+                <input
+                    type="text"
+                    id="studentName"
+                    placeholder="Enter student name"
+                    required
+                >
+
+                <button type="submit">
+                    + Add Student
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- ATTENDANCE DATE -->
+        <section class="card">
+
+            <h2>Attendance Date</h2>
+
+            <label for="attendanceDate">
+                Select Date
+            </label>
+
+            <input
+                type="date"
+                id="attendanceDate"
+            >
+
+            <label for="historyDate">
+                Previous Attendance Records
+            </label>
+
+            <select id="historyDate">
+
+                <option value="">
+                    Select saved date
+                </option>
+
+            </select>
+
+        </section>
+
+
+        <!-- DASHBOARD -->
+        <section class="stats">
+
+            <div class="stat present">
+
+                <h3 id="presentCount">0</h3>
+
+                <p>Present</p>
+
+            </div>
+
+
+            <div class="stat absent">
+
+                <h3 id="absentCount">0</h3>
+
+                <p>Absent</p>
+
+            </div>
+
+
+            <div class="stat total">
+
+                <h3 id="totalCount">0</h3>
+
+                <p>Total Students</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- STUDENT ATTENDANCE -->
+        <section class="card">
+
+            <h2>Student Attendance</h2>
+
+            <!-- SEARCH -->
+            <input
+                type="text"
+                id="searchStudent"
+                placeholder="Search student by name..."
+            >
+
+            <!-- STUDENT LIST -->
+            <div id="studentList"></div>
+
+            <p id="emptyMessage">
+                No students added yet.
+            </p>
+
+        </section>
+
+
+        <!-- DAILY REPORT -->
+        <section class="card">
+
+            <h2>Daily Attendance Report</h2>
+
+            <p>Attendance Percentage</p>
+
+            <h1 id="attendancePercentage">
+                0%
+            </h1>
+
+        </section>
+
+
+        <!-- MONTHLY REPORT -->
+        <section class="card">
+
+            <h2>Monthly Attendance Report</h2>
+
+            <label for="reportMonth">
+                Select Month
+            </label>
+
+            <input
+                type="month"
+                id="reportMonth"
+            >
+
+            <button
+                type="button"
+                id="monthlyReportBtn"
+            >
+                Generate Monthly Report
+            </button>
+
+            <div id="monthlyReportResult">
+
+                <p>Select a month to view report.</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- INDIVIDUAL REPORT -->
+        <section class="card">
+
+            <h2>Individual Student Report</h2>
+
+            <label for="reportStudent">
+                Select Student
+            </label>
+
+            <select id="reportStudent">
+
+                <option value="">
+                    Select student
+                </option>
+
+            </select>
+
+            <button
+                type="button"
+                id="studentReportBtn"
+            >
+                View Student Report
+            </button>
+
+            <div id="studentReportResult">
+
+                <p>Select a student to view report.</p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <p>Hutatma Rajguru Mahavidyalaya</p>
+
+        <p>Digital Attendance System | CS Project</p>
+
+        <p>Class 11th | Division C</p>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+    <script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+        .then(registration => {
+            console.log("PWA Service Worker Registered!");
+        })
+        .catch(error => {
+            console.log("Service Worker Error:", error);
+        });
+    });
+}
+</script>
+
+</body>
+
+</html>

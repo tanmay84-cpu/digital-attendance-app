@@ -1,0 +1,204 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: white;
+    text-align: center;
+    padding: 30px 15px;
+}
+
+header h1 {
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+header h2 {
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+header p {
+    font-size: 15px;
+}
+
+.container {
+    max-width: 800px;
+    margin: 25px auto;
+    padding: 0 15px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px #00000010;
+}
+
+.card h2 {
+    margin-bottom: 15px;
+    color: #1d4ed8;
+}
+
+.card p {
+    margin: 8px 0;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+button {
+    border: none;
+    padding: 11px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    margin: 3px;
+}
+
+form button {
+    background: #2563eb;
+    color: white;
+    width: 100%;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    text-align: center;
+    padding: 20px 5px;
+    border-radius: 10px;
+    color: white;
+}
+
+.stat h3 {
+    font-size: 27px;
+    margin-bottom: 5px;
+}
+
+.present {
+    background: #16a34a;
+}
+
+.absent {
+    background: #dc2626;
+}
+
+.total {
+    background: #2563eb;
+}
+
+.student {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 0;
+    border-bottom: 1px solid #e2e8f0;
+    flex-wrap: wrap;
+}
+
+.student-name {
+    font-weight: bold;
+    flex: 1;
+}
+
+.present-btn {
+    background: #16a34a;
+    color: white;
+}
+
+.absent-btn {
+    background: #dc2626;
+    color: white;
+}
+
+.delete-btn {
+    background: #64748b;
+    color: white;
+}
+
+.marked {
+    outline: 3px solid #94a3b8;
+}
+
+#emptyMessage {
+    color: #64748b;
+    text-align: center;
+    padding: 15px;
+}
+
+#attendancePercentage {
+    color: #16a34a;
+    margin-top: 12px;
+    font-size: 32px;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+}
+
+@media (max-width: 500px) {
+    header h1 {
+        font-size: 21px;
+    }
+
+    .student {
+        justify-content: flex-start;
+    }
+
+    .stats {
+        gap: 5px;
+    }
+}
+/* REPORT DESIGN */
+
+#monthlyReportResult,
+#studentReportResult {
+    background: #f1f5f9;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 10px;
+}
+
+#monthlyReportResult h3,
+#studentReportResult h3 {
+    color: #2563eb;
+    margin: 10px 0;
+}
+
+#monthlyReportResult p,
+#studentReportResult p {
+    margin: 8px 0;
+}
+
+#monthlyReportBtn,
+#studentReportBtn {
+    width: 100%;
+    background: #2563eb;
+    color: white;
+    padding: 12px;
+}
