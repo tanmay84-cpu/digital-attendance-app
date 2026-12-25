@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "attendance-app-v2";
+const CACHE_NAME = "attendance-v2";
 
 const FILES_TO_CACHE = [
     "./",
@@ -14,8 +14,9 @@ const FILES_TO_CACHE = [
 // INSTALL
 self.addEventListener("install", event => {
     event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then(cache => cache.addAll(FILES_TO_CACHE))
+        caches.open(CACHE_NAME).then(cache =>
+            cache.addAll(FILES_TO_CACHE)
+        )
     );
 
     self.skipWaiting();
@@ -38,41 +39,29 @@ self.addEventListener("activate", event => {
 
 // FETCH
 self.addEventListener("fetch", event => {
-    const request = event.request;
+    if (event.request.method !== "GET") return;
 
-    if (request.method !== "GET") return;
+    const url = new URL(event.request.url);
 
-    const url = new URL(request.url);
-
-    // Do not cache external websites.
     if (url.origin !== self.location.origin) return;
 
     event.respondWith(
-        caches.match(request).then(cached => {
+        caches.match(event.request).then(cached => {
             if (cached) return cached;
 
-            return fetch(request).then(response => {
+            return fetch(event.request).then(response => {
                 if (response.ok) {
                     const copy = response.clone();
 
-                    caches.open(CACHE_NAME).then(cache => {
-                        cache.put(request, copy);
-                    });
+                    caches.open(CACHE_NAME).then(cache =>
+                        cache.put(event.request, copy)
+                    );
                 }
 
                 return response;
-            }).catch(() => {
-                if (request.mode === "navigate") {
-                    return caches.match("./index.html");
-                }
-
-                return new Response("Offline resource unavailable.", {
-                    status: 503,
-                    headers: {
-                        "Content-Type": "text/plain"
-                    }
-                });
             });
-        })
+        }).catch(() => caches.match("./index.html"))
     );
 });
+
+
