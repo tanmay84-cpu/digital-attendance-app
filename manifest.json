@@ -1,19 +1,14 @@
-
 {
   "id": "./",
   "name": "Digital Attendance System",
   "short_name": "Attendance",
-  "description": "Digital Attendance System - Hutatma Rajguru Mahavidyalaya",
+  "description": "Hutatma Rajguru Mahavidyalaya Attendance System",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f1f5f9",
+  "background_color": "#ffffff",
   "theme_color": "#2563eb",
-  "categories": [
-    "education",
-    "productivity"
-  ],
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -29,4 +24,3 @@
     }
   ]
 }
-
