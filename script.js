@@ -2,20 +2,21 @@
 // ==========================================
 // DIGITAL ATTENDANCE SYSTEM V2.0
 // Hutatma Rajguru Mahavidyalaya
-// Class: 11th | Division: C | Science
+// 11th Science | Division C
 // ==========================================
 
 const STORAGE_KEY = "attendanceAppV2";
 
-// ---------- DATA ----------
 let appData = {
     students: [],
     records: {}
 };
 
+// ---------- DATA ----------
 function loadData() {
     try {
         const saved = localStorage.getItem(STORAGE_KEY);
+
         if (saved) {
             const parsed = JSON.parse(saved);
             appData.students = Array.isArray(parsed.students)
@@ -25,7 +26,8 @@ function loadData() {
             migrateOldData();
         }
     } catch (error) {
-        console.error("Data loading error:", error);
+        console.error("Loading error:", error);
+        alert("Unable to load saved data.");
     }
 }
 
@@ -34,14 +36,16 @@ function saveData() {
 }
 
 function migrateOldData() {
-    const oldStudents = JSON.parse(
-        localStorage.getItem("students") || "[]"
-    );
-    const oldRecords = JSON.parse(
-        localStorage.getItem("attendanceRecords") || "{}"
-    );
+    try {
+        const oldStudents = JSON.parse(
+            localStorage.getItem("students") || "[]"
+        );
+        const oldRecords = JSON.parse(
+            localStorage.getItem("attendanceRecords") || "{}"
+        );
 
-    if (oldStudents.length) {
+        if (!Array.isArray(oldStudents) || !oldStudents.length) return;
+
         appData.students = oldStudents.map((student, index) => ({
             id: student.id || `student-${index + 1}`,
             name: student.name || "Unnamed Student",
@@ -50,54 +54,67 @@ function migrateOldData() {
 
         appData.records = oldRecords;
         saveData();
+    } catch (error) {
+        console.error("Migration error:", error);
     }
 }
 
 // ---------- HELPERS ----------
-function getToday() {
-    const date = new Date();
-    const offset = date.getTimezoneOffset();
-    return new Date(date.getTime() - offset * 60000)
-        .toISOString().split("T")[0];
-}
-
-function getElement(id) {
+function el(id) {
     return document.getElementById(id);
 }
 
-function showMessage(message) {
-    alert(message);
+function today() {
+    const date = new Date();
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+        .toISOString().split("T")[0];
 }
 
-function getRecord(date) {
-    if (!appData.records[date]) {
-        appData.records[date] = {};
-    }
-    return appData.records[date];
+function safeText(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function downloadFile(content, filename, type) {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // ---------- NAVIGATION ----------
 function setupNavigation() {
     const buttons = document.querySelectorAll(".nav-btn");
+    const pages = document.querySelectorAll(".page");
+    const title = el("pageTitle");
 
     buttons.forEach(button => {
         button.addEventListener("click", () => {
             const pageId = button.dataset.page;
-            const target = getElement(pageId);
+            const target = el(pageId);
 
-            if (!target) {
-                console.error("Page not found:", pageId);
+            if (!target || !target.classList.contains("page")) {
+                console.error("Missing page:", pageId);
                 return;
             }
 
-            document.querySelectorAll(".page").forEach(page => {
-                page.classList.remove("active");
-            });
-
+            pages.forEach(page => page.classList.remove("active"));
             buttons.forEach(btn => btn.classList.remove("active"));
 
             target.classList.add("active");
             button.classList.add("active");
+
+            if (title) {
+                title.textContent = button.textContent.trim();
+            }
 
             if (pageId === "student-reports") {
                 loadStudentReportOptions();
@@ -106,65 +123,78 @@ function setupNavigation() {
             if (pageId === "dashboard") {
                 updateDashboard();
             }
+
+            el("sidebar")?.classList.remove("open");
         });
     });
 }
 
-// ---------- STUDENT MANAGEMENT ----------
+// ---------- MOBILE MENU ----------
+function setupMobileMenu() {
+    el("menuToggle")?.addEventListener("click", () => {
+        el("sidebar")?.classList.toggle("open");
+    });
+}
+
+// ---------- STUDENTS ----------
 function setupStudentForm() {
-    const form = getElement("studentForm");
+    const form = el("studentForm");
     if (!form) return;
 
     form.addEventListener("submit", event => {
         event.preventDefault();
 
-        const name = getElement("studentName")?.value.trim();
-        const rollInput = getElement("studentRoll");
-        const roll = rollInput?.value.trim();
+        const name = el("studentName").value.trim();
+        const roll = el("studentRoll").value.trim();
 
-        if (!name) {
-            showMessage("Enter student name.");
+        if (!name || !roll) {
+            alert("Enter student name and roll number.");
             return;
         }
 
         if (appData.students.some(s =>
-            String(s.roll) === String(roll) && roll
+            String(s.roll) === String(roll)
         )) {
-            showMessage("This roll number already exists.");
+            alert("Roll number already exists.");
             return;
         }
 
         appData.students.push({
-            id: "student-" + Date.now(),
+            id: "student-" + Date.now() + "-" +
+                Math.random().toString(36).slice(2, 7),
             name,
-            roll: roll || appData.students.length + 1
+            roll
         });
 
         saveData();
         form.reset();
-        displayStudents();
-        displayAttendance();
-        updateDashboard();
-        showMessage("Student added successfully.");
+        refreshApp();
+        alert("Student added successfully.");
     });
 }
 
 function displayStudents() {
-    const list = getElement("studentList");
+    const list = el("studentList");
     if (!list) return;
 
     list.innerHTML = "";
 
+    if (!appData.students.length) {
+        list.textContent = "No students added yet.";
+        return;
+    }
+
     appData.students.forEach(student => {
-        const item = document.createElement("div");
-        item.className = "student-item";
+        const row = document.createElement("div");
+        row.className = "student-item";
 
         const details = document.createElement("span");
         details.textContent = `Roll ${student.roll} - ${student.name}`;
 
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
-        deleteButton.addEventListener("click", () => {
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+
+        remove.addEventListener("click", () => {
             if (!confirm(`Delete ${student.name}?`)) return;
 
             appData.students = appData.students.filter(
@@ -176,45 +206,48 @@ function displayStudents() {
             });
 
             saveData();
-            displayStudents();
-            displayAttendance();
-            updateDashboard();
+            refreshApp();
         });
 
-        item.append(details, deleteButton);
-        list.appendChild(item);
+        row.append(details, remove);
+        list.appendChild(row);
     });
 }
 
 function setupStudentSearch() {
-    const search = getElement("studentSearch");
-    if (!search) return;
-
-    search.addEventListener("input", () => {
-        const query = search.value.toLowerCase();
+    el("studentSearch")?.addEventListener("input", event => {
+        const query = event.target.value.toLowerCase();
 
         document.querySelectorAll("#studentList .student-item")
-            .forEach(item => {
-                item.hidden = !item.textContent.toLowerCase()
+            .forEach(row => {
+                row.hidden = !row.textContent.toLowerCase()
                     .includes(query);
             });
     });
 }
 
-// ---------- DAILY ATTENDANCE ----------
+// ---------- ATTENDANCE ----------
 function displayAttendance() {
-    const list = getElement("attendanceList");
-    if (!list) return;
+    const list = el("attendanceList");
+    const dateInput = el("attendanceDate");
 
-    const dateInput = getElement("attendanceDate");
-    if (!dateInput) return;
+    if (!list || !dateInput) return;
 
-    if (!dateInput.value) dateInput.value = getToday();
+    if (!dateInput.value) dateInput.value = today();
 
     const date = dateInput.value;
-    const record = getRecord(date);
 
+    if (!appData.records[date]) {
+        appData.records[date] = {};
+    }
+
+    const record = appData.records[date];
     list.innerHTML = "";
+
+    if (!appData.students.length) {
+        list.textContent = "Add students before marking attendance.";
+        return;
+    }
 
     appData.students.forEach(student => {
         const row = document.createElement("div");
@@ -226,13 +259,13 @@ function displayAttendance() {
         const select = document.createElement("select");
 
         [
-            { value: "", label: "Select status" },
-            { value: "Present", label: "Present" },
-            { value: "Absent", label: "Absent" }
-        ].forEach(optionData => {
+            ["", "Select status"],
+            ["Present", "Present"],
+            ["Absent", "Absent"]
+        ].forEach(([value, label]) => {
             const option = document.createElement("option");
-            option.value = optionData.value;
-            option.textContent = optionData.label;
+            option.value = value;
+            option.textContent = label;
             select.appendChild(option);
         });
 
@@ -242,6 +275,7 @@ function displayAttendance() {
             record[student.id] = select.value;
             saveData();
             updateDashboard();
+            displayDailyReport();
         });
 
         row.append(name, select);
@@ -250,54 +284,44 @@ function displayAttendance() {
 }
 
 function setupAttendanceDate() {
-    const dateInput = getElement("attendanceDate");
+    const dateInput = el("attendanceDate");
     if (!dateInput) return;
 
-    if (!dateInput.value) dateInput.value = getToday();
-
+    dateInput.value = dateInput.value || today();
     dateInput.addEventListener("change", displayAttendance);
 }
 
 // ---------- DASHBOARD ----------
 function updateDashboard() {
-    const today = getToday();
-    const record = appData.records[today] || {};
+    const record = appData.records[today()] || {};
 
     const total = appData.students.length;
     const present = appData.students.filter(
-        student => record[student.id] === "Present"
+        s => record[s.id] === "Present"
     ).length;
     const absent = appData.students.filter(
-        student => record[student.id] === "Absent"
+        s => record[s.id] === "Absent"
     ).length;
 
     const percentage = total
-        ? Math.round((present / total) * 100)
+        ? Math.round(present / total * 100)
         : 0;
 
-    setText("totalStudents", total);
-    setText("presentToday", present);
-    setText("absentToday", absent);
-    setText("attendancePercentage", percentage + "%");
+    if (el("totalStudents")) el("totalStudents").textContent = total;
+    if (el("presentToday")) el("presentToday").textContent = present;
+    if (el("absentToday")) el("absentToday").textContent = absent;
+    if (el("attendancePercentage")) {
+        el("attendancePercentage").textContent = percentage + "%";
+    }
 }
 
-function setText(id, value) {
-    const element = getElement(id);
-    if (element) element.textContent = value;
-}
-
-// ---------- STUDENT REPORTS ----------
+// ---------- INDIVIDUAL REPORTS ----------
 function loadStudentReportOptions() {
-    const select = getElement("report-student");
+    const select = el("report-student");
     if (!select) return;
 
-    const previousValue = select.value;
-    select.innerHTML = "";
-
-    const firstOption = document.createElement("option");
-    firstOption.value = "";
-    firstOption.textContent = "Select a student";
-    select.appendChild(firstOption);
+    const previous = select.value;
+    select.innerHTML = '<option value="">Select a student</option>';
 
     appData.students.forEach(student => {
         const option = document.createElement("option");
@@ -306,16 +330,16 @@ function loadStudentReportOptions() {
         select.appendChild(option);
     });
 
-    if (appData.students.some(s => s.id === previousValue)) {
-        select.value = previousValue;
+    if (appData.students.some(s => s.id === previous)) {
+        select.value = previous;
     }
 
     displayStudentReport();
 }
 
 function displayStudentReport() {
-    const select = getElement("report-student");
-    const result = getElement("student-report-result");
+    const select = el("report-student");
+    const result = el("student-report-result");
 
     if (!select || !result) return;
 
@@ -338,12 +362,12 @@ function displayStudentReport() {
 
     const total = present + absent;
     const percentage = total
-        ? ((present / total) * 100).toFixed(1)
+        ? (present / total * 100).toFixed(1)
         : "0.0";
 
     result.innerHTML = `
-        <h3>${escapeHTML(student.name)}</h3>
-        <p>Roll Number: ${escapeHTML(student.roll)}</p>
+        <h3>${safeText(student.name)}</h3>
+        <p>Roll Number: ${safeText(student.roll)}</p>
         <p>Present Days: ${present}</p>
         <p>Absent Days: ${absent}</p>
         <p>Total Marked Days: ${total}</p>
@@ -351,55 +375,49 @@ function displayStudentReport() {
     `;
 }
 
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[character]);
-}
-
 function setupStudentReports() {
-    const select = getElement("report-student");
-    if (select) {
-        select.addEventListener("change", displayStudentReport);
-    }
+    el("report-student")?.addEventListener(
+        "change",
+        displayStudentReport
+    );
 }
 
 // ---------- DAILY REPORT ----------
 function setupDailyReport() {
-    const dateInput = getElement("historyDate");
-    if (!dateInput) return;
+    const input = el("historyDate");
+    if (!input) return;
 
-    if (!dateInput.value) dateInput.value = getToday();
-
-    dateInput.addEventListener("change", displayDailyReport);
+    input.value = input.value || today();
+    input.addEventListener("change", displayDailyReport);
     displayDailyReport();
 }
 
 function displayDailyReport() {
-    const date = getElement("historyDate")?.value;
-    const result = getElement("dailyReportResult");
+    const date = el("historyDate")?.value;
+    const result = el("dailyReportResult");
+
     if (!date || !result) return;
 
     const record = appData.records[date] || {};
     let present = 0;
     let absent = 0;
+    let unmarked = 0;
 
     appData.students.forEach(student => {
         if (record[student.id] === "Present") present++;
-        if (record[student.id] === "Absent") absent++;
+        else if (record[student.id] === "Absent") absent++;
+        else unmarked++;
     });
 
     result.textContent =
-        `Date: ${date} | Present: ${present} | Absent: ${absent}`;
+        `Present: ${present} | Absent: ${absent} | Not marked: ${unmarked}`;
 }
 
 // ---------- CSV EXPORT ----------
 function exportCSV() {
-    const rows = [["Date", "Roll Number", "Student Name", "Status"]];
+    const rows = [
+        ["Date", "Roll Number", "Student Name", "Status"]
+    ];
 
     Object.entries(appData.records).forEach(([date, record]) => {
         appData.students.forEach(student => {
@@ -412,20 +430,16 @@ function exportCSV() {
         });
     });
 
-    const csv = rows.map(row =>
+    const csv = "\uFEFF" + rows.map(row =>
         row.map(value =>
             `"${String(value).replace(/"/g, '""')}"`
         ).join(",")
-    ).join("\n");
+    ).join("\r\n");
 
-    downloadFile(
-        "\uFEFF" + csv,
-        "attendance-report.csv",
-        "text/csv;charset=utf-8;"
-    );
+    downloadFile(csv, "attendance-report.csv", "text/csv;charset=utf-8");
 }
 
-// ---------- JSON BACKUP ----------
+// ---------- BACKUP ----------
 function backupData() {
     downloadFile(
         JSON.stringify(appData, null, 2),
@@ -435,7 +449,7 @@ function backupData() {
 }
 
 function restoreData(event) {
-    const file = event.target.files[0];
+    const file = event.target.files?.[0];
     if (!file) return;
 
     const reader = new FileReader();
@@ -445,84 +459,62 @@ function restoreData(event) {
             const restored = JSON.parse(reader.result);
 
             if (!Array.isArray(restored.students) ||
+                !restored.records ||
                 typeof restored.records !== "object" ||
-                restored.records === null) {
-                throw new Error("Invalid backup format");
+                Array.isArray(restored.records)) {
+                throw new Error("Invalid backup");
             }
 
-            if (!confirm("Restore this backup? Current app data will be replaced.")) {
-                return;
-            }
+            if (!confirm("Replace current data with this backup?")) return;
 
             appData = restored;
             saveData();
             refreshApp();
-            showMessage("Backup restored successfully.");
+            alert("Backup restored successfully.");
         } catch (error) {
-            showMessage("Invalid backup file.");
+            alert("Invalid backup file.");
         }
+
+        event.target.value = "";
     };
 
     reader.readAsText(file);
 }
 
-function downloadFile(content, filename, type) {
-    const blob = new Blob([content], { type });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = filename;
-    link.click();
-
-    URL.revokeObjectURL(url);
-}
-
-// ---------- DARK MODE ----------
+// ---------- THEME ----------
 function setupTheme() {
-    const button = getElement("darkModeToggle");
-    const savedTheme = localStorage.getItem("attendanceTheme");
-
-    if (savedTheme === "dark") {
+    if (localStorage.getItem("attendanceTheme") === "dark") {
         document.body.classList.add("dark");
     }
 
-    if (button) {
-        button.addEventListener("click", () => {
-            document.body.classList.toggle("dark");
+    el("darkModeToggle")?.addEventListener("click", () => {
+        document.body.classList.toggle("dark");
 
-            localStorage.setItem(
-                "attendanceTheme",
-                document.body.classList.contains("dark")
-                    ? "dark" : "light"
-            );
-        });
-    }
+        localStorage.setItem(
+            "attendanceTheme",
+            document.body.classList.contains("dark")
+                ? "dark" : "light"
+        );
+    });
 }
 
 // ---------- CLEAR DATA ----------
 function setupClearData() {
-    const button = getElement("clearDataBtn");
-    if (!button) return;
-
-    button.addEventListener("click", () => {
-        if (!confirm("Delete all attendance app data? Make a backup first.")) {
-            return;
-        }
+    el("clearDataBtn")?.addEventListener("click", () => {
+        if (!confirm("Delete all app data? Download a backup first.")) return;
 
         appData = { students: [], records: {} };
         saveData();
         refreshApp();
-        showMessage("App data cleared.");
+        alert("App data cleared.");
     });
 }
 
-// ---------- BUTTON CONNECTIONS ----------
+// ---------- BUTTONS ----------
 function setupButtons() {
-    getElement("exportCSV")?.addEventListener("click", exportCSV);
-    getElement("backupBtn")?.addEventListener("click", backupData);
-
-    getElement("restoreInput")?.addEventListener("change", restoreData);
+    el("exportCSV")?.addEventListener("click", exportCSV);
+    el("backupBtn")?.addEventListener("click", backupData);
+    el("restoreInput")?.addEventListener("change", restoreData);
 }
 
 // ---------- REFRESH ----------
@@ -534,11 +526,12 @@ function refreshApp() {
     displayDailyReport();
 }
 
-// ---------- START APP ----------
+// ---------- START ----------
 document.addEventListener("DOMContentLoaded", () => {
     loadData();
 
     setupNavigation();
+    setupMobileMenu();
     setupStudentForm();
     setupStudentSearch();
     setupAttendanceDate();
@@ -550,5 +543,4 @@ document.addEventListener("DOMContentLoaded", () => {
 
     refreshApp();
 });
-
 
