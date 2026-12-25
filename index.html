@@ -4,40 +4,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101827">
 
     <title>Digital Attendance System</title>
 
-    <link rel="stylesheet" href="style.css">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="description" content="Digital Attendance System - Hutatma Rajguru Mahavidyalaya">
+
     <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+
 </head>
 
 <body>
 
-<div class="app-layout">
+<div class="app-container">
 
     <!-- SIDEBAR -->
     <aside class="sidebar">
 
-        <div class="brand">
-            <div class="brand-icon">DA</div>
-            <div>
-                <h2>Attendance</h2>
-                <small>Management System</small>
-            </div>
+        <div class="logo">
+            <h2>📚 Attendance</h2>
+            <p>Management System</p>
         </div>
 
         <nav>
-            <a href="#dashboard" class="nav-link active">▦ Dashboard</a>
-            <a href="#students" class="nav-link">♙ Students</a>
-            <a href="#attendance" class="nav-link">✓ Attendance</a>
-            <a href="#reports" class="nav-link">▤ Reports</a>
-            <a href="#backup" class="nav-link">⬇ Backup & Export</a>
+            <button class="nav-btn active" data-page="dashboard">🏠 Dashboard</button>
+            <button class="nav-btn" data-page="students">👨‍🎓 Students</button>
+            <button class="nav-btn" data-page="attendance">📅 Attendance</button>
+            <button class="nav-btn" data-page="reports">📊 Reports</button>
+            <button class="nav-btn" data-page="backup">💾 Backup & Restore</button>
+            <button class="nav-btn" data-page="settings">⚙️ Settings</button>
         </nav>
 
         <div class="sidebar-footer">
-            <p>Hutatma Rajguru</p>
-            <small>11th Science | Division C</small>
+            <p>Class 11th Science</p>
+            <p>Division C</p>
         </div>
 
     </aside>
@@ -48,54 +49,44 @@
 
         <header class="topbar">
             <div>
-                <h1>Digital Attendance</h1>
+                <h1 id="page-title">Dashboard</h1>
                 <p>Hutatma Rajguru Mahavidyalaya</p>
             </div>
 
-            <button id="themeBtn" class="theme-btn">
-                🌙 Dark Mode
+            <button id="theme-toggle" class="theme-btn">
+                🌙
             </button>
         </header>
 
 
         <!-- DASHBOARD -->
-        <section id="dashboard" class="section">
+        <section id="dashboard" class="page active">
 
-            <div class="welcome">
-                <div>
-                    <h2>Welcome to Dashboard</h2>
-                    <p>Manage your college attendance easily.</p>
-                </div>
-
-                <span class="college-badge">
-                    11th Science - C
-                </span>
+            <div class="welcome-card">
+                <h2>Welcome to Digital Attendance System</h2>
+                <p>Manage your student attendance easily.</p>
             </div>
 
             <div class="stats-grid">
 
                 <div class="stat-card">
-                    <span>Total Students</span>
-                    <h2 id="totalCount">0</h2>
-                    <small>Registered students</small>
+                    <h3>Total Students</h3>
+                    <h1 id="total-students">0</h1>
                 </div>
 
                 <div class="stat-card">
-                    <span>Present</span>
-                    <h2 id="presentCount">0</h2>
-                    <small>Today's present students</small>
+                    <h3>Present Today</h3>
+                    <h1 id="present-today">0</h1>
                 </div>
 
                 <div class="stat-card">
-                    <span>Absent</span>
-                    <h2 id="absentCount">0</h2>
-                    <small>Today's absent students</small>
+                    <h3>Absent Today</h3>
+                    <h1 id="absent-today">0</h1>
                 </div>
 
                 <div class="stat-card">
-                    <span>Attendance</span>
-                    <h2 id="attendancePercentage">0%</h2>
-                    <small>Today's attendance rate</small>
+                    <h3>Attendance %</h3>
+                    <h1 id="attendance-percentage">0%</h1>
                 </div>
 
             </div>
@@ -103,112 +94,56 @@
             <div class="card">
                 <h2>College Information</h2>
 
-                <div class="info-grid">
-                    <p><strong>College:</strong> Hutatma Rajguru Mahavidyalaya</p>
-                    <p><strong>Class:</strong> 11th Standard</p>
-                    <p><strong>Division:</strong> C</p>
-                    <p><strong>Stream:</strong> Science</p>
-                </div>
+                <p><strong>College:</strong> Hutatma Rajguru Mahavidyalaya</p>
+                <p><strong>Class:</strong> 11th Standard</p>
+                <p><strong>Stream:</strong> Science</p>
+                <p><strong>Division:</strong> C</p>
+
             </div>
 
         </section>
 
 
         <!-- STUDENTS -->
-        <section id="students" class="section">
-
-            <div class="section-heading">
-                <div>
-                    <h2>Student Management</h2>
-                    <p>Add and manage your students.</p>
-                </div>
-            </div>
+        <section id="students" class="page">
 
             <div class="card">
 
-                <h3 id="studentFormTitle">Add New Student</h3>
+                <h2>Add Student</h2>
 
                 <form id="studentForm">
 
-                    <input type="hidden" id="editStudentId">
+                    <input
+                        type="text"
+                        id="studentName"
+                        placeholder="Enter student name"
+                        required
+                    >
 
-                    <div class="form-grid">
+                    <input
+                        type="text"
+                        id="studentRoll"
+                        placeholder="Enter roll number"
+                        required
+                    >
 
-                        <div>
-                            <label for="studentRoll">Roll Number</label>
-                            <input
-                                type="text"
-                                id="studentRoll"
-                                placeholder="Enter roll number"
-                                required
-                            >
-                        </div>
-
-                        <div>
-                            <label for="studentName">Student Name</label>
-                            <input
-                                type="text"
-                                id="studentName"
-                                placeholder="Enter student name"
-                                required
-                            >
-                        </div>
-
-                    </div>
-
-                    <div class="button-group">
-
-                        <button type="submit" class="primary-btn">
-                            Save Student
-                        </button>
-
-                        <button
-                            type="button"
-                            id="cancelEditBtn"
-                            class="secondary-btn"
-                            hidden
-                        >
-                            Cancel Edit
-                        </button>
-
-                    </div>
+                    <button type="submit">➕ Add Student</button>
 
                 </form>
 
             </div>
 
-
             <div class="card">
 
-                <div class="list-heading">
-                    <h3>Student List</h3>
+                <h2>Student List</h2>
 
-                    <input
-                        type="search"
-                        id="searchStudent"
-                        placeholder="Search students..."
-                    >
-                </div>
+                <input
+                    type="search"
+                    id="student-search"
+                    placeholder="Search students..."
+                >
 
-                <div class="table-wrapper">
-
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Roll No.</th>
-                                <th>Student Name</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="studentList"></tbody>
-                    </table>
-
-                </div>
-
-                <p id="emptyMessage" class="empty-message">
-                    No students added yet.
-                </p>
+                <div id="studentList"></div>
 
             </div>
 
@@ -216,77 +151,21 @@
 
 
         <!-- ATTENDANCE -->
-        <section id="attendance" class="section">
-
-            <div class="section-heading">
-                <div>
-                    <h2>Attendance Management</h2>
-                    <p>Mark daily student attendance.</p>
-                </div>
-            </div>
+        <section id="attendance" class="page">
 
             <div class="card">
 
-                <label for="attendanceDate">
-                    Select Attendance Date
-                </label>
+                <h2>Mark Attendance</h2>
+
+                <label for="attendanceDate">Select Date</label>
 
                 <input type="date" id="attendanceDate">
 
-                <div class="button-group">
+                <div id="attendance-list"></div>
 
-                    <button id="markAllBtn" class="primary-btn" type="button">
-                        Mark All Present
-                    </button>
-
-                    <button id="printBtn" class="secondary-btn" type="button">
-                        Print Report / Save PDF
-                    </button>
-
-                </div>
-
-                <div class="attendance-summary">
-                    <span>Present: <b id="presentCount2">0</b></span>
-                    <span>Absent: <b id="absentCount2">0</b></span>
-                    <span>Unmarked: <b id="unmarkedCount">0</b></span>
-                </div>
-
-            </div>
-
-            <div class="card">
-
-                <h3>Student Attendance List</h3>
-
-                <div class="table-wrapper">
-
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Roll No.</th>
-                                <th>Student</th>
-                                <th>Status</th>
-                                <th>Mark Attendance</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="attendanceList"></tbody>
-                    </table>
-
-                </div>
-
-                <p id="attendanceEmpty" class="empty-message">
-                    Add students to start attendance.
-                </p>
-
-            </div>
-
-            <div class="card">
-
-                <h3>Previous Attendance History</h3>
-
-                <select id="historyDate">
-                    <option value="">Select saved date</option>
-                </select>
+                <button id="save-attendance">
+                    💾 Save Attendance
+                </button>
 
             </div>
 
@@ -294,46 +173,21 @@
 
 
         <!-- REPORTS -->
-        <section id="reports" class="section">
-
-            <h2>Attendance Reports</h2>
+        <section id="reports" class="page">
 
             <div class="card">
 
-                <h3>Monthly Attendance Report</h3>
+                <h2>Attendance Reports</h2>
 
-                <label for="reportMonth">Select Month</label>
+                <label for="historyDate">Select Date</label>
 
-                <input type="month" id="reportMonth">
+                <input type="date" id="historyDate">
 
-                <button id="monthlyReportBtn" class="primary-btn">
-                    Generate Monthly Report
-                </button>
+                <button id="view-report">View Report</button>
 
-                <div id="monthlyReportResult" class="report-result">
-                    Select a month to view reports.
-                </div>
+                <div id="report-result"></div>
 
-            </div>
-
-
-            <div class="card">
-
-                <h3>Individual Student Report</h3>
-
-                <label for="reportStudent">Select Student</label>
-
-                <select id="reportStudent">
-                    <option value="">Select student</option>
-                </select>
-
-                <button id="studentReportBtn" class="primary-btn">
-                    View Student Report
-                </button>
-
-                <div id="studentReportResult" class="report-result">
-                    Select a student to view reports.
-                </div>
+                <button id="export-csv">📥 Export CSV</button>
 
             </div>
 
@@ -341,60 +195,43 @@
 
 
         <!-- BACKUP -->
-        <section id="backup" class="section">
-
-            <h2>Backup & Data Management</h2>
+        <section id="backup" class="page">
 
             <div class="card">
 
-                <h3>Download Backup</h3>
+                <h2>Backup & Restore</h2>
 
-                <p>Save your student and attendance records as a JSON file.</p>
+                <p>Keep a safe copy of your attendance data.</p>
 
-                <button id="backupBtn" class="primary-btn">
-                    Download JSON Backup
-                </button>
-
-            </div>
-
-            <div class="card">
-
-                <h3>Restore Backup</h3>
-
-                <p>Restore your records from a previous backup.</p>
+                <button id="backup-btn">📥 Download Backup</button>
 
                 <input
                     type="file"
-                    id="restoreFile"
+                    id="restore-file"
                     accept=".json,application/json"
                 >
 
-                <button id="restoreBtn" class="secondary-btn">
-                    Restore Selected Backup
-                </button>
+                <button id="restore-btn">📤 Restore Backup</button>
 
             </div>
 
+        </section>
+
+
+        <!-- SETTINGS -->
+        <section id="settings" class="page">
+
             <div class="card">
 
-                <h3>Export Attendance</h3>
+                <h2>Application Settings</h2>
 
-                <p>Download attendance records in Excel-compatible CSV format.</p>
+                <p>College: Hutatma Rajguru Mahavidyalaya</p>
+                <p>Class: 11th Science</p>
+                <p>Division: C</p>
 
-                <button id="csvBtn" class="primary-btn">
-                    Export CSV
+                <button id="clear-data" class="danger-btn">
+                    ⚠️ Clear All Data
                 </button>
-
-            </div>
-
-            <div class="card">
-
-                <h3>Data Storage Information</h3>
-
-                <p>Your data is stored locally in this browser.</p>
-                <p>Backup your records regularly.</p>
-
-                <p id="storageStatus">Storage: Local Storage</p>
 
             </div>
 
@@ -402,25 +239,16 @@
 
 
         <footer>
+            <p>Digital Attendance System © 2026</p>
             <p>Hutatma Rajguru Mahavidyalaya</p>
-            <small>Digital Attendance System | CS Project</small>
-            <small>Class 11th | Division C | Science</small>
         </footer>
 
     </main>
 
 </div>
 
-<script src="script.js"></script>
 
-<script>
-if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js")
-            .catch(error => console.error("PWA Error:", error));
-    });
-}
-</script>
+<script src="script.js"></script>
 
 </body>
 </html>
