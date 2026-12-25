@@ -1,261 +1,426 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101827">
 
     <title>Digital Attendance System</title>
 
     <link rel="stylesheet" href="style.css">
-
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2563eb">
-
+    <link rel="manifest" href="manifest.json">
 </head>
 
 <body>
 
-    <!-- HEADER -->
-    <header>
-        <h1>Hutatma Rajguru Mahavidyalaya</h1>
+<div class="app-layout">
 
-        <h2>Digital Attendance System</h2>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
 
-        <p>11th Standard | Division C</p>
-    </header>
+        <div class="brand">
+            <div class="brand-icon">DA</div>
+            <div>
+                <h2>Attendance</h2>
+                <small>Management System</small>
+            </div>
+        </div>
 
+        <nav>
+            <a href="#dashboard" class="nav-link active">▦ Dashboard</a>
+            <a href="#students" class="nav-link">♙ Students</a>
+            <a href="#attendance" class="nav-link">✓ Attendance</a>
+            <a href="#reports" class="nav-link">▤ Reports</a>
+            <a href="#backup" class="nav-link">⬇ Backup & Export</a>
+        </nav>
 
-    <main class="container">
+        <div class="sidebar-footer">
+            <p>Hutatma Rajguru</p>
+            <small>11th Science | Division C</small>
+        </div>
 
-        <!-- COLLEGE INFORMATION -->
-        <section class="card">
-
-            <h2>College Information</h2>
-
-            <p><b>College:</b> Hutatma Rajguru Mahavidyalaya</p>
-
-            <p><b>Class:</b> 11th Standard</p>
-
-            <p><b>Division:</b> C</p>
-
-        </section>
-
-
-        <!-- ADD STUDENT -->
-        <section class="card">
-
-            <h2>Add New Student</h2>
-
-            <form id="studentForm">
-
-                <input
-                    type="text"
-                    id="studentName"
-                    placeholder="Enter student name"
-                    required
-                >
-
-                <button type="submit">
-                    + Add Student
-                </button>
-
-            </form>
-
-        </section>
+    </aside>
 
 
-        <!-- ATTENDANCE DATE -->
-        <section class="card">
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
 
-            <h2>Attendance Date</h2>
+        <header class="topbar">
+            <div>
+                <h1>Digital Attendance</h1>
+                <p>Hutatma Rajguru Mahavidyalaya</p>
+            </div>
 
-            <label for="attendanceDate">
-                Select Date
-            </label>
-
-            <input
-                type="date"
-                id="attendanceDate"
-            >
-
-            <label for="historyDate">
-                Previous Attendance Records
-            </label>
-
-            <select id="historyDate">
-
-                <option value="">
-                    Select saved date
-                </option>
-
-            </select>
-
-        </section>
+            <button id="themeBtn" class="theme-btn">
+                🌙 Dark Mode
+            </button>
+        </header>
 
 
         <!-- DASHBOARD -->
-        <section class="stats">
+        <section id="dashboard" class="section">
 
-            <div class="stat present">
+            <div class="welcome">
+                <div>
+                    <h2>Welcome to Dashboard</h2>
+                    <p>Manage your college attendance easily.</p>
+                </div>
 
-                <h3 id="presentCount">0</h3>
+                <span class="college-badge">
+                    11th Science - C
+                </span>
+            </div>
 
-                <p>Present</p>
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span>Total Students</span>
+                    <h2 id="totalCount">0</h2>
+                    <small>Registered students</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Present</span>
+                    <h2 id="presentCount">0</h2>
+                    <small>Today's present students</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Absent</span>
+                    <h2 id="absentCount">0</h2>
+                    <small>Today's absent students</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Attendance</span>
+                    <h2 id="attendancePercentage">0%</h2>
+                    <small>Today's attendance rate</small>
+                </div>
+
+            </div>
+
+            <div class="card">
+                <h2>College Information</h2>
+
+                <div class="info-grid">
+                    <p><strong>College:</strong> Hutatma Rajguru Mahavidyalaya</p>
+                    <p><strong>Class:</strong> 11th Standard</p>
+                    <p><strong>Division:</strong> C</p>
+                    <p><strong>Stream:</strong> Science</p>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- STUDENTS -->
+        <section id="students" class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Student Management</h2>
+                    <p>Add and manage your students.</p>
+                </div>
+            </div>
+
+            <div class="card">
+
+                <h3 id="studentFormTitle">Add New Student</h3>
+
+                <form id="studentForm">
+
+                    <input type="hidden" id="editStudentId">
+
+                    <div class="form-grid">
+
+                        <div>
+                            <label for="studentRoll">Roll Number</label>
+                            <input
+                                type="text"
+                                id="studentRoll"
+                                placeholder="Enter roll number"
+                                required
+                            >
+                        </div>
+
+                        <div>
+                            <label for="studentName">Student Name</label>
+                            <input
+                                type="text"
+                                id="studentName"
+                                placeholder="Enter student name"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="button-group">
+
+                        <button type="submit" class="primary-btn">
+                            Save Student
+                        </button>
+
+                        <button
+                            type="button"
+                            id="cancelEditBtn"
+                            class="secondary-btn"
+                            hidden
+                        >
+                            Cancel Edit
+                        </button>
+
+                    </div>
+
+                </form>
 
             </div>
 
 
-            <div class="stat absent">
+            <div class="card">
 
-                <h3 id="absentCount">0</h3>
+                <div class="list-heading">
+                    <h3>Student List</h3>
 
-                <p>Absent</p>
+                    <input
+                        type="search"
+                        id="searchStudent"
+                        placeholder="Search students..."
+                    >
+                </div>
 
-            </div>
+                <div class="table-wrapper">
 
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No.</th>
+                                <th>Student Name</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
 
-            <div class="stat total">
+                        <tbody id="studentList"></tbody>
+                    </table>
 
-                <h3 id="totalCount">0</h3>
+                </div>
 
-                <p>Total Students</p>
+                <p id="emptyMessage" class="empty-message">
+                    No students added yet.
+                </p>
 
             </div>
 
         </section>
 
 
-        <!-- STUDENT ATTENDANCE -->
-        <section class="card">
+        <!-- ATTENDANCE -->
+        <section id="attendance" class="section">
 
-            <h2>Student Attendance</h2>
+            <div class="section-heading">
+                <div>
+                    <h2>Attendance Management</h2>
+                    <p>Mark daily student attendance.</p>
+                </div>
+            </div>
 
-            <!-- SEARCH -->
-            <input
-                type="text"
-                id="searchStudent"
-                placeholder="Search student by name..."
-            >
+            <div class="card">
 
-            <!-- STUDENT LIST -->
-            <div id="studentList"></div>
+                <label for="attendanceDate">
+                    Select Attendance Date
+                </label>
 
-            <p id="emptyMessage">
-                No students added yet.
-            </p>
+                <input type="date" id="attendanceDate">
 
-        </section>
+                <div class="button-group">
 
+                    <button id="markAllBtn" class="primary-btn" type="button">
+                        Mark All Present
+                    </button>
 
-        <!-- DAILY REPORT -->
-        <section class="card">
+                    <button id="printBtn" class="secondary-btn" type="button">
+                        Print Report / Save PDF
+                    </button>
 
-            <h2>Daily Attendance Report</h2>
+                </div>
 
-            <p>Attendance Percentage</p>
+                <div class="attendance-summary">
+                    <span>Present: <b id="presentCount2">0</b></span>
+                    <span>Absent: <b id="absentCount2">0</b></span>
+                    <span>Unmarked: <b id="unmarkedCount">0</b></span>
+                </div>
 
-            <h1 id="attendancePercentage">
-                0%
-            </h1>
+            </div>
 
-        </section>
+            <div class="card">
 
+                <h3>Student Attendance List</h3>
 
-        <!-- MONTHLY REPORT -->
-        <section class="card">
+                <div class="table-wrapper">
 
-            <h2>Monthly Attendance Report</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No.</th>
+                                <th>Student</th>
+                                <th>Status</th>
+                                <th>Mark Attendance</th>
+                            </tr>
+                        </thead>
 
-            <label for="reportMonth">
-                Select Month
-            </label>
+                        <tbody id="attendanceList"></tbody>
+                    </table>
 
-            <input
-                type="month"
-                id="reportMonth"
-            >
+                </div>
 
-            <button
-                type="button"
-                id="monthlyReportBtn"
-            >
-                Generate Monthly Report
-            </button>
+                <p id="attendanceEmpty" class="empty-message">
+                    Add students to start attendance.
+                </p>
 
-            <div id="monthlyReportResult">
+            </div>
 
-                <p>Select a month to view report.</p>
+            <div class="card">
+
+                <h3>Previous Attendance History</h3>
+
+                <select id="historyDate">
+                    <option value="">Select saved date</option>
+                </select>
 
             </div>
 
         </section>
 
 
-        <!-- INDIVIDUAL REPORT -->
-        <section class="card">
+        <!-- REPORTS -->
+        <section id="reports" class="section">
 
-            <h2>Individual Student Report</h2>
+            <h2>Attendance Reports</h2>
 
-            <label for="reportStudent">
-                Select Student
-            </label>
+            <div class="card">
 
-            <select id="reportStudent">
+                <h3>Monthly Attendance Report</h3>
 
-                <option value="">
-                    Select student
-                </option>
+                <label for="reportMonth">Select Month</label>
 
-            </select>
+                <input type="month" id="reportMonth">
 
-            <button
-                type="button"
-                id="studentReportBtn"
-            >
-                View Student Report
-            </button>
+                <button id="monthlyReportBtn" class="primary-btn">
+                    Generate Monthly Report
+                </button>
 
-            <div id="studentReportResult">
+                <div id="monthlyReportResult" class="report-result">
+                    Select a month to view reports.
+                </div>
 
-                <p>Select a student to view report.</p>
+            </div>
+
+
+            <div class="card">
+
+                <h3>Individual Student Report</h3>
+
+                <label for="reportStudent">Select Student</label>
+
+                <select id="reportStudent">
+                    <option value="">Select student</option>
+                </select>
+
+                <button id="studentReportBtn" class="primary-btn">
+                    View Student Report
+                </button>
+
+                <div id="studentReportResult" class="report-result">
+                    Select a student to view reports.
+                </div>
 
             </div>
 
         </section>
+
+
+        <!-- BACKUP -->
+        <section id="backup" class="section">
+
+            <h2>Backup & Data Management</h2>
+
+            <div class="card">
+
+                <h3>Download Backup</h3>
+
+                <p>Save your student and attendance records as a JSON file.</p>
+
+                <button id="backupBtn" class="primary-btn">
+                    Download JSON Backup
+                </button>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Restore Backup</h3>
+
+                <p>Restore your records from a previous backup.</p>
+
+                <input
+                    type="file"
+                    id="restoreFile"
+                    accept=".json,application/json"
+                >
+
+                <button id="restoreBtn" class="secondary-btn">
+                    Restore Selected Backup
+                </button>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Export Attendance</h3>
+
+                <p>Download attendance records in Excel-compatible CSV format.</p>
+
+                <button id="csvBtn" class="primary-btn">
+                    Export CSV
+                </button>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Data Storage Information</h3>
+
+                <p>Your data is stored locally in this browser.</p>
+                <p>Backup your records regularly.</p>
+
+                <p id="storageStatus">Storage: Local Storage</p>
+
+            </div>
+
+        </section>
+
+
+        <footer>
+            <p>Hutatma Rajguru Mahavidyalaya</p>
+            <small>Digital Attendance System | CS Project</small>
+            <small>Class 11th | Division C | Science</small>
+        </footer>
 
     </main>
 
+</div>
 
-    <!-- FOOTER -->
-    <footer>
+<script src="script.js"></script>
 
-        <p>Hutatma Rajguru Mahavidyalaya</p>
-
-        <p>Digital Attendance System | CS Project</p>
-
-        <p>Class 11th | Division C</p>
-
-    </footer>
-
-
-    <!-- JAVASCRIPT -->
-    <script src="script.js"></script>
-    <script>
+<script>
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
         navigator.serviceWorker.register("./service-worker.js")
-        .then(registration => {
-            console.log("PWA Service Worker Registered!");
-        })
-        .catch(error => {
-            console.log("Service Worker Error:", error);
-        });
+            .catch(error => console.error("PWA Error:", error));
     });
 }
 </script>
 
 </body>
-
 </html>
