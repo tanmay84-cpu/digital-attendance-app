@@ -563,6 +563,129 @@ $("clear-data").addEventListener("click", () => {
     alert("All app data cleared.");
 });
 
+
+// ---------- INDIVIDUAL STUDENT REPORTS ----------
+
+function loadStudentReportOptions() {
+    const select = $("report-student");
+    const previousValue = select.value;
+
+    select.replaceChildren();
+
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "";
+    defaultOption.textContent = "Select a student";
+    select.appendChild(defaultOption);
+
+    appData.students.forEach(student => {
+        const option = document.createElement("option");
+        option.value = student.id;
+        option.textContent = `${student.roll} - ${student.name}`;
+        select.appendChild(option);
+    });
+
+    if (appData.students.some(s => s.id === previousValue)) {
+        select.value = previousValue;
+    }
+
+    displayStudentReport();
+}
+
+function displayStudentReport() {
+    const studentId = $("report-student").value;
+    const result = $("student-report-result");
+
+    result.replaceChildren();
+
+    if (!studentId) {
+        result.textContent = "Select a student to view their report.";
+        return;
+    }
+
+    const student = appData.students.find(s => s.id === studentId);
+
+    if (!student) return;
+
+    let present = 0;
+    let absent = 0;
+    const monthly = {};
+
+    Object.entries(appData.records).forEach(([date, records]) => {
+        const status = records[studentId];
+
+        if (status !== "Present" && status !== "Absent") return;
+
+        if (status === "Present") present++;
+        else absent++;
+
+        const month = date.slice(0, 7);
+
+        if (!monthly[month]) {
+            monthly[month] = { present: 0, absent: 0 };
+        }
+
+        monthly[month][status.toLowerCase()]++;
+    });
+
+    const total = present + absent;
+    const percentage = total
+        ? ((present / total) * 100).toFixed(1)
+        : "0.0";
+
+    const heading = document.createElement("h3");
+    heading.textContent = `${student.name} (${student.roll})`;
+
+    const stats = document.createElement("div");
+
+    [
+        `Total Marked Days: ${total}`,
+        `Present Days: ${present}`,
+        `Absent Days: ${absent}`,
+        `Attendance Percentage: ${percentage}%`
+    ].forEach(text => {
+        const p = document.createElement("p");
+        p.textContent = text;
+        stats.appendChild(p);
+    });
+
+    result.append(heading, stats);
+
+    const monthlyHeading = document.createElement("h3");
+    monthlyHeading.textContent = "Monthly Attendance History";
+    monthlyHeading.style.marginTop = "20px";
+
+    result.appendChild(monthlyHeading);
+
+    Object.entries(monthly).sort().forEach(([month, data]) => {
+        const totalMonth = data.present + data.absent;
+        const percent = ((data.present / totalMonth) * 100).toFixed(1);
+
+        const p = document.createElement("p");
+
+        p.textContent =
+            `${month}: Present ${data.present}, Absent ${data.absent}, Attendance ${percent}%`;
+
+        result.appendChild(p);
+    });
+
+    if (total === 0) {
+        const message = document.createElement("p");
+        message.textContent = "No attendance records available yet.";
+        result.appendChild(message);
+    }
+}
+
+// Update when student is selected
+$("report-student").addEventListener(
+    "change",
+    displayStudentReport
+);
+
+// ---------- STUDENT REPORT NAVIGATION ----------
+
+document.querySelector('[data-page="student-reports"]')
+    .addEventListener("click", loadStudentReportOptions);
+
 // ---------- START APP ----------
 
 migrateOldData();
