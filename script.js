@@ -33,6 +33,70 @@ function loadData() {
     }
 }
 
+// ---------- OLD DATA MIGRATION ----------
+
+function migrateOldData() {
+    // Never overwrite existing V2 data
+    if (localStorage.getItem(STORAGE_KEY)) return;
+
+    try {
+        const oldStudents = JSON.parse(
+            localStorage.getItem("students") || "[]"
+        );
+
+        const oldRecords = JSON.parse(
+            localStorage.getItem("attendanceRecords") || "{}"
+        );
+
+        if (!Array.isArray(oldStudents) ||
+            !oldRecords ||
+            typeof oldRecords !== "object" ||
+            Array.isArray(oldRecords)) {
+            return;
+        }
+
+        const migratedStudents = oldStudents.map((student, index) => ({
+            id: String(student.id || `legacy-${index + 1}`),
+            name: String(student.name || "").trim(),
+            roll: String(
+                student.roll || student.rollNumber || index + 1
+            )
+        }));
+
+        const migratedRecords = {};
+
+        Object.entries(oldRecords).forEach(([date, records]) => {
+            if (!records || typeof records !== "object" ||
+                Array.isArray(records)) return;
+
+            migratedRecords[date] = {};
+
+            Object.entries(records).forEach(([id, status]) => {
+                if (status === "Present" || status === "Absent") {
+                    migratedRecords[date][id] = status;
+                }
+            });
+        });
+
+        appData = {
+            students: migratedStudents,
+            records: migratedRecords
+        };
+
+        if (!saveData()) {
+            appData = { students: [], records: {} };
+            return;
+        }
+
+        console.log("Old attendance data migration completed.");
+
+    } catch (error) {
+        console.error("Migration failed:", error);
+        appData = { students: [], records: {} };
+    }
+}
+
+
 function saveData() {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
@@ -501,6 +565,7 @@ $("clear-data").addEventListener("click", () => {
 
 // ---------- START APP ----------
 
+migrateOldData();
 loadData();
 displayStudents();
 displayAttendance();
